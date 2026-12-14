@@ -5,10 +5,11 @@
 MillieLZ is a lossless compression format for FPGA cores, designed for the Analogue Pocket. Its engine is a circuit
 inside the FPGA: one small LZMA module (about 700 ALMs, 4 KB dictionary) that compresses and decompresses, plus a
 FLAC-like decoder for CD audio. It sits between the host and the emulator's loader as a byte stream with valid/ready
-ports, so the emulated machine sees only decoded data. It needs a buffer in external memory
-and a host that answers file reads. Cartridge games are stored as `.mlz`, and CD images as `.mlcd`, which are read sector
-by sector. On a full Neo Geo collection it saves 58% on cartridges and 48% on CDs, and NeoMillieCD also uses it to
-compress its save states. A Python model does the same work on a computer and is the reference for the hardware.
+ports, so the emulated machine sees only decoded data. It needs a buffer in external memory and a host that answers
+file reads. An `.mlz` file holds data read from start to end, such as a cartridge game, and an `.mlcd` file holds a
+whole CD image that a core reads sector by sector. On a Neo Geo collection, 245 cartridge games came out 58% smaller and
+16 CD images 48% smaller. Because the same module also compresses, a core can use it for save states. A Python model
+does the same work on a computer and is the reference for the hardware.
 
 This page is for the developer of any FPGA core. It explains what the format is, how the parts fit together, which
 modules to copy into your core for each job, what your core has to give them, and which page under `docs/` has the
