@@ -105,7 +105,7 @@ The data track uses `millielz.sv` as described above. For the music, add one `mi
 | `out_data[15:0]`, `out_valid`, `out_ready` | out, out, in | Samples: left, right, left, right. 1,176 words |
 | `done` | out | The last word has been taken. Stays high until `reset` |
 
-It stops by itself after 588 frames, so there is no length to give it, and it ignores whatever follows the block in the
+It stops by itself after 588 frames, so it takes no length, and it ignores whatever follows the block in the
 file.
 
 Around the decoders, the core needs an index that says what each sector is and where it starts in the file. A sector is

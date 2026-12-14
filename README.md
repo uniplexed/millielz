@@ -5,7 +5,7 @@
 MillieLZ is a lossless compression format for FPGA cores, designed for the Analogue Pocket. Its engine is a circuit
 inside the FPGA: one small LZMA module (about 700 ALMs, 4 KB dictionary) that compresses and decompresses, plus a
 FLAC-like decoder for CD audio. It sits between the host and the emulator's loader as a byte stream with valid/ready
-ports, so the emulated machine only sees decoded data, and no processor is involved. It needs a buffer in external memory
+ports, so the emulated machine sees only decoded data. It needs a buffer in external memory
 and a host that answers file reads. Cartridge games are stored as `.mlz`, and CD images as `.mlcd`, which are read sector
 by sector. On a full Neo Geo collection it saves 58% on cartridges and 48% on CDs, and NeoMillieCD also uses it to
 compress its save states. A Python model does the same work on a computer and is the reference for the hardware.
@@ -14,7 +14,7 @@ This page is for the developer of any FPGA core. It explains what the format is,
 modules to copy into your core for each job, what your core has to give them, and which page under `docs/` has the
 detail.
 
-Nothing in the two decoders depends on the Pocket. They are plain SystemVerilog with one clock and byte or word ports, so
+The two decoders are plain SystemVerilog with one clock and byte or word ports, so
 they should work on other boards and FPGAs, though the Pocket's Cyclone V is the only one we have tried. The two file
 readers (`millielz_apf.sv` and `millielz_cd_apf.sv`) expect a host that answers file reads the way the Pocket's APF does.
 
@@ -31,11 +31,11 @@ There are three pieces. A core uses only the ones it needs.
 | CD audio block | One 2,352-byte sector of CD audio, coded alone: a fixed predictor of order 0 to 3 for each channel and Rice codes for the error, in 16-bit words | [docs/format.md](docs/format.md#cd-audio-one-sector-at-a-time) |
 | `.mlcd` file | A whole CD image: a header, an index with one word for each sector, and sectors stored as zeros, whole, as audio blocks or in LZMA groups of 16 | [docs/format.md](docs/format.md#a-cd-in-one-file-mlcd) |
 
-The small dictionary is what keeps the decoder small: its window is 4 KB of block RAM. It also means that ordinary
-`.lzma`, `.xz` and `.7z` files will not decode. Any LZMA coder can make a stream if it is given these settings, and
+The small dictionary is what keeps the decoder small: its window is 4 KB of block RAM. Standard
+`.lzma`, `.xz` and `.7z` files use other settings, so this decoder reads only streams made with its fixed settings. Any LZMA coder can make a stream if it is given these settings, and
 Python's standard `lzma` module is one.
 
-The stream does not say how long the data is. Your file has to keep the size of the data somewhere, because both the
+The stream carries no length. Your file has to keep the size of the data somewhere, because both the
 hardware and the model need it to decode.
 
 LZMA looks for repeated bytes, and recorded music has hardly any. That is why CD audio has its own block. It works the way
@@ -43,7 +43,7 @@ FLAC does: it predicts each sample from the previous ones and stores only the er
 bit per clock. Samples that are already compressed, like the ADPCM in a cartridge, count as data. LZMA still takes about a
 quarter off them in our tests. If a piece does not get smaller, store it as it was.
 
-`.mlz` is only a name for a file that holds one or more data streams, and how such a file is arranged is up to each core.
+`.mlz` names a file that holds one or more data streams; each core arranges such a file as it likes.
 The `.mlcd` layout is fixed, and it works for CDs of other systems besides the Neo Geo CD.
 
 ## What you need for each job
@@ -82,22 +82,20 @@ The hardware searches less than a PC does, so its streams are larger than the on
 LZMA decoder with the same settings reads them. `python model/millielz.py encode --hw IN OUT` writes the stream the
 hardware would write, byte for byte, which is what the bench compares against.
 
-A core that only decompresses uses the same module with `dec` tied to 1. There is no decode-only version.
+A core that only decompresses ties `dec` to 1 on the same module.
 
 ### Decompress CD audio
 
 Copy `rtl/millielz_audio.sv`. Your core gives it one block in 16-bit words and takes 1,176 sample words, left then right.
-It stops by itself after 588 frames, so it needs no length. It does not depend on `millielz.sv`. If your game has no CD
-music, leave it out.
+It stops by itself after 588 frames, so it takes no length. It works alone, without `millielz.sv`. A game with no CD
+music leaves it out.
 
-It only decodes. Blocks are made on the PC by `encode()` in `model/millielz_audio.py`, which has no command of its own for
-this; `model/mlcd.py` calls it for every audio sector of a disc. A silent sector and a sector that does not get smaller
+It decodes. Blocks are made on the PC by `encode()` in `model/millielz_audio.py`, a function with no command line; `model/mlcd.py` calls it for every audio sector of a disc. A silent sector and a sector that does not get smaller
 are not blocks, so your index has to mark them and your core has to handle them without the decoder.
 
 ### Compress and decompress save states
 
-There is no save state module in this repository, because the engine that freezes a core and reads out its state belongs
-to each core. What you need from here is one `rtl/millielz.sv`, used with `dec` = 0 for a save and `dec` = 1 for a load.
+Each core has its own engine that freezes it and reads out its state, so the repository holds only the compressor: one `rtl/millielz.sv`, used with `dec` = 0 for a save and `dec` = 1 for a load.
 Around it you write three things: a packer that turns the engine's words into bytes and counts the stream, an unpacker
 for the other direction, and a staging memory where the stream waits for the host.
 
@@ -113,8 +111,8 @@ stored size and the size it decodes to, and pulse `start`. It asks the host for 
 in external memory until the decoder wants them, and gives you the decoded bytes. It already contains `millielz`.
 
 Your core has to give it a 16-bit memory for the ring (2 MB by default) and pass on the host's read commands and data
-words. The Pocket shows no progress bar for a file the core reads by itself, so `examples/load_bar.sv` draws one. The
-reader has no progress output. Your core works out the `progress` value itself, for instance by counting the bytes that
+words. A file the core reads by itself shows no progress bar on the Pocket, so `examples/load_bar.sv` draws one. The
+reader gives no progress output, so your core works out the `progress` value itself, for instance by counting the bytes that
 come out of `out_data`.
 
 ### Read a compressed CD by sector
@@ -220,7 +218,7 @@ for. The decoded group stays in memory, so the other 15 sectors of the group cos
 Its 128 KB of external memory are two halves. The lower 64 KB are a window on the file, filled 32 KB at a time. The upper
 64 KB hold the last group decoded. It keeps 512 words of the index and 512 of the group table in block RAM.
 
-This module is a reference design: complete, self-contained and easy to connect, but not the smallest. NeoMillieCD had
+This module is a reference design: complete, self-contained and easy to connect. NeoMillieCD had
 under 200 ALMs free, so its own reader shares the buffers, the memory ring and the decompressor with the rest of the core,
 and only opens Neo Geo CD discs. The file format is what has to stay the same.
 
@@ -297,7 +295,7 @@ Take the general `.mlcd` and its reader as a starting point. The Python tool has
 and turned it back into the same image. The reader has only seen discs made by a script, and you will have to test it in
 your own core. The code that rebuilds a sector's error correction has only been checked against itself.
 
-Nobody has tried any of it on an FPGA other than the Cyclone V yet.
+Only the Cyclone V has run any of it so far.
 
 ## Size and speed
 
@@ -341,7 +339,7 @@ The models run on plain Python 3, with no packages to install (we use 3.11):
     python model/millielz.py decode game.lz back.bin 1048576
     python model/millielz.py --selftest
 
-`decode` needs the original size, 1,048,576 bytes here, because the stream does not store it.
+`decode` needs the original size, 1,048,576 bytes here, because the stream stores no length.
 
 To run the benches you need [Verilator](https://verilator.org) 5:
 
@@ -363,7 +361,7 @@ If you use the [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build), 
 
 ## Limits
 
-- There is no checksum, and a damaged stream can decode to the wrong bytes without raising `err`. If that matters to you,
+- A stream carries no checksum, so a damaged one can decode to the wrong bytes without raising `err`. If that matters to you,
   add a check of your own.
 - `millielz.sv` handles one stream at a time, so one instance cannot compress a save state while it decodes a disc.
 - `length` is 24 bits by default. NeoMillie sets `LEN_W` to 27.

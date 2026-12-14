@@ -53,7 +53,7 @@ Profile 0 is the layout at the top of NeoMillie's `tools/cdconv/mlcd.py`: no gro
 always type 0, streams of at most 24,624 bytes read whole, and a raw data group whose 16 index entries all hold the group's
 offset, so that sector i of it starts 2,352 * i further on.
 
-What the file does not keep, the reader can make: bytes 0 to 11 are the sync pattern, and what follows the user data of
+The reader makes what the file leaves out: bytes 0 to 11 are the sync pattern, and what follows the user data of
 types 0 and 1 is the standard EDC and ECC. The coder uses types 0 and 1 only when those bytes are exactly the standard
 ones. The Python model rebuilds them, so the image comes back whole. The hardware reader gives the sync pattern and, in
 place of the check bytes, zeros: consoles check them in the drive, which the core replaces.

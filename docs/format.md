@@ -15,7 +15,7 @@ The data is raw LZMA1, which liblzma calls `FORMAT_RAW` with `FILTER_LZMA1`, alw
 | Header, sizes, checksum | none |
 | End mark | not needed; one after the last byte is ignored |
 
-As in any LZMA stream, the first five bytes start the range coder. The stream does not say how long the data is, so keep
+As in any LZMA stream, the first five bytes start the range coder. The stream carries no length, so keep
 the size somewhere else in your file.
 
 ### Making a stream

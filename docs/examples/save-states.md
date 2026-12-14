@@ -3,7 +3,7 @@
 This page shows how to put MillieLZ between a save state engine and the host that stores the state. The worked example
 is NeoMillie's CD core on the Analogue Pocket, described in prose: that core's code is GPL and is not copied here. The
 snippets below are written against MillieLZ's own ports (`millielz.sv`, see [integration.md](../integration.md)) and
-are an illustration, not NeoMillie's code. Only `millielz.sv` is needed.
+are an illustration of the data path and need only `millielz.sv`.
 
 ## The idea
 
@@ -64,11 +64,11 @@ Only `millielz` (`rtl/millielz.sv`), once, shared by save and load, since the co
 
 - Raw LZMA1, `lc = lp = pb = 0`, 4 KB dictionary: the module fixes these and offers no other setting. NeoMillie's states
   shrank to 39 to 47% with them; whether a larger window would help was not tried here.
-- One stream for the whole state, not blocks. A state is read from start to end, so blocks would only lose compression.
+- One stream for the whole state. A state is read from start to end, so blocks would lose compression.
   The cost is that a loaded stream cannot be checked in parts: check it as a whole before touching the core.
 - The stream holds the state without its header. NeoMillie's header (magic, layout, size, tag) is written outside the
   stream, so the host and the load check can read it without decoding.
-- The raw size goes in the header, because the stream does not store its length and the decoder needs `length`.
+- The raw size goes in the header, because the stream stores no length and the decoder needs `length`.
 - The stream is padded with zeros to a whole bridge word.
 - A sum of the stream words is kept in the header and checked before the load starts.
 
