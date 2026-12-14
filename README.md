@@ -6,9 +6,9 @@ MillieLZ is a lossless compression format for FPGA cores, with the SystemVerilog
 model that does the same on a computer. It was designed for the Analogue Pocket, where logic and internal memory are
 scarce, so the decompressor is small. The core decodes the files itself, with no processor next to the FPGA.
 
-This page is for the developer of any FPGA core. It explains what the format is, which files you need for each job, and
-how the parts fit together. After reading it you should know which modules to copy into your core, what your core has to
-give them, and which page under `docs/` has the detail.
+This page is for the developer of any FPGA core. It explains what the format is, how the parts fit together, which
+modules to copy into your core for each job, what your core has to give them, and which page under `docs/` has the
+detail.
 
 Nothing in the two decoders depends on the Pocket. They are plain SystemVerilog with one clock and byte or word ports, so
 they should work on other boards and FPGAs, though the Pocket's Cyclone V is the only one we have tried. The two file

@@ -109,8 +109,8 @@ sequenceDiagram
 
 ## A compress-side example
 
-This module takes 32-bit words, feeds their bytes to `millielz` in compress mode, and counts the stream. It is
-an illustration. The words must be presented first byte in bits 31 to 24. Verilator lints it against `rtl/millielz.sv`; it has not been run in a bench.
+This module takes 32-bit words, feeds their bytes to `millielz` in compress mode, and counts the stream. The words must
+be presented first byte in bits 31 to 24. Verilator lints it against `rtl/millielz.sv`; it has not been run in a bench.
 
 ```systemverilog
 // Illustrative: feeds 32-bit words to millielz in code mode, counts the stream bytes.
@@ -239,8 +239,11 @@ compress), before the host could start reading. The raw state takes about 32 s t
 Pocket.
 
 The compressor's own speed is about 11 clocks per byte on real saves (README). In NeoMillie the compress time is set by
-the engine's word rate, one word every 1.19 us, which is a floor of about 2.3 s for the 1.9 million words (computed). The measured 2.8 s is close to that floor. The compress step costs 654 ALMs built for area or 721 built for speed, with 9 M10K and 1 DSP; the staging memory and the packer
-are extra.
+the engine's word rate, one word every 1.19 us, which is a floor of about 2.3 s for the 1.9 million words (computed).
+The measured 2.8 s is close to that floor.
+
+The compress step costs 654 ALMs built for area or 721 built for speed, with 9 M10K and 1 DSP; the staging memory and
+the packer are extra.
 
 ## Pitfalls
 
