@@ -119,6 +119,9 @@ If your core loads whole files, `rtl/millielz_apf.sv` already does the part betw
 the file in pieces and keeps them in external memory until the decoder wants them. The Pocket shows no progress bar for a
 file the core reads by itself, so `examples/load_bar.sv` draws one.
 
+To compress save states, [docs/examples/save-states.md](docs/examples/save-states.md) shows the data path, how to report a
+size known only at the end, and example modules for both directions, with NeoMillie's CD core as the worked case.
+
 ## Testing
 
 `sim/tb_millielz.sv` runs 123 jobs and compares 1.18 million bytes, with both sides stalling at random. It decodes streams
