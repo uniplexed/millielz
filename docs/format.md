@@ -1,5 +1,9 @@
 # The formats
 
+This page is for someone writing a tool that makes MillieLZ data, or a decoder of their own. It gives every field of the
+three formats: the data stream, the CD audio block and the `.mlcd` file. With it and the models in `model/` you can
+write files that the modules in `rtl/` read. For the modules' ports see [integration.md](integration.md).
+
 ## Data: LZMA with fixed settings
 
 The data is raw LZMA1, which liblzma calls `FORMAT_RAW` with `FILTER_LZMA1`, always with these settings:

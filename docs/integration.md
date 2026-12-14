@@ -1,7 +1,12 @@
 # Using the modules
 
-Both modules run on a single clock with a synchronous `reset`. Data moves on a clock edge where `valid` and `ready` are both
-high, and either side can wait as long as it needs to.
+This page is for someone connecting MillieLZ's modules to a core. It lists the ports of each module and the order of a
+job, so that after reading it you can write the instance and the logic around it. The [README](../README.md) says which
+module each job needs, and [format.md](format.md) describes the data they read.
+
+Every module runs on a single clock. `millielz.sv`, `millielz_audio.sv` and `millielz_cd_apf.sv` have a synchronous `reset`;
+`millielz_apf.sv` has `start` and `abort` in its place. Data moves on a clock edge where `valid` and `ready` are both high,
+and either side can wait as long as it needs to.
 
 ## Only data: `millielz.sv`
 
@@ -70,10 +75,16 @@ delay on each request is paid a few dozen times in a large game. The header of t
 
 | Ports | |
 |---|---|
+| `clk`, `start`, `abort` | There is no `reset`. A one-clock pulse on `start` begins a job. A pulse on `abort` drops it, and is only allowed with no piece in flight |
+| `offset[31:0]`, `stored[31:0]`, `length` | Where the stream is in the file, its bytes, and the bytes it decodes to. Held until `done`. `length` is `LEN_W` bits, 27 by default here |
+| `busy`, `done`, `err` | |
+| `out_data[7:0]`, `out_valid`, `out_ready` | The decoded bytes |
 | `rd_req`, `rd_offset`, `rd_length`, `rd_at`, `rd_ack`, `rd_done`, `rd_err` | One request to the host. `rd_at` is where the piece goes in the ring |
+| `rd_wait` | High from `rd_req` until the piece is read and all its words are in the ring |
 | `host_wr`, `host_at`, `host_data` | The words as the host sends them, first byte in bits 31 to 24 |
 | `mem_req`, `mem_we`, `mem_addr`, `mem_wdata`, `mem_ack`, `mem_rdata` | The ring's memory, 16 bits wide |
 | `excl`, `drained`, `hold` | For a ring in the same chip the game is being written to: the module then takes turns with the output |
+| `fifo_peak` | For the bench: the most words the host FIFO held |
 
 Start each stream at a multiple of 512 bytes in the file, and pad the last one with zeros.
 
@@ -164,10 +175,10 @@ early and keep some sectors. These are its clocks per sector in simulation, with
 
 | Kind | Clocks on average | Most |
 |---|---|---|
-| 0, zeros | 3,140 | 3,223 |
-| 1, stored whole | 12,619 | 15,644 |
-| 2, audio block | 13,230 | 21,577 |
-| 3, in a group, first of the group | 69,840 to 164,600 by type | 605,529 |
+| 0, zeros | 3,140 | 3,252 |
+| 1, stored whole | 12,699 | 15,696 |
+| 2, audio block | 13,334 | 21,580 |
+| 3, in a group | 68,300 to 138,990 by type | 605,526 |
 
 The first sector you ask for in a group pays for decoding all 16, which took 12.6 ms at 48 MHz in the worst case. The other
 15 are then in memory. Reading 32 KB from a Pocket takes about 10 ms, plus those 6 ms of the request. Asking for the next

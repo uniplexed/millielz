@@ -1,6 +1,6 @@
 # `.mlcd` general form: plan
 
-**Spec:** `docs/design/mlcd.md`. Branch `general-cd`, folder `D:/Projects/personal/millielz-cd`. No push, no merge.
+**Spec:** `docs/design/mlcd.md`. Branch `general-cd`.
 
 - The present modules, model and benches keep their behaviour: `python sim/run.py` passes as before, plus the new bench.
 - `rtl/millielz.sv` takes `LEN_W` as in NeoMillie's `rtl/millielz/millielz.sv` (branch `claude/cart-mlz`): 24 by default.

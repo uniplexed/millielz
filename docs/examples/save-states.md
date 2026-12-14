@@ -239,7 +239,7 @@ compress), before the host could start reading. The raw state takes about 32 s t
 Pocket.
 
 The compressor's own speed is about 11 clocks per byte on real saves (README). In NeoMillie the compress time is set by
-the engine's word rate, one word every 1.19 us, which is a floor of about 2.3 s for the 1.9 million words (computed). The measured 2.8 s is close to that floor. The compress step costs about 628 to 700 ALMs, 9 M10K and 1 DSP; the staging memory and the packer
+the engine's word rate, one word every 1.19 us, which is a floor of about 2.3 s for the 1.9 million words (computed). The measured 2.8 s is close to that floor. The compress step costs 654 ALMs built for area or 721 built for speed, with 9 M10K and 1 DSP; the staging memory and the packer
 are extra.
 
 ## Pitfalls

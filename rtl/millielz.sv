@@ -34,7 +34,7 @@
 // of the last distance are all the coder sends. The finder is its own state machine (f): it looks for the next token
 // while the walk codes the last one, and hands it over once the walk is idle. Coding, rep0 is the finder's.
 module millielz #(
-    parameter LEN_W = 24            // bits of length: 17 reaches 128 KB, 27 reaches 64 MB
+    parameter LEN_W = 24            // bits of length: 17 reaches 128 KB, 27 reaches 128 MB
 ) (
     input             clk,
     input             reset,        // high between jobs; a job starts when it falls

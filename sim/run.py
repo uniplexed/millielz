@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Builds and runs the three benches with Verilator 5: python sim/run.py
+"""Builds and runs the six benches with Verilator 5: python sim/run.py
 
 python sim/run.py cd [SCRIPT] runs the reader's bench alone, or one script of it; python sim/run.py minute runs it with the minute of audio too
 (sim/prepare_cd.py), which takes long.
