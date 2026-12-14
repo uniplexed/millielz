@@ -11,7 +11,7 @@ is. The general form is tested with synthetic discs in simulation; nobody has ru
 - Files already made for NeoMillieCD are read by the same reader, and a core that looks only at the first 12 bytes of a
   file takes a profile 0 file for its own and a profile 1 file for none.
 
-Not goals: subchannels, images with other sector sizes, writing, CHD or other formats as input (convert them to BIN/CUE first).
+Out of scope: subchannels, images with other sector sizes, writing, CHD or other formats as input (convert them to BIN/CUE first).
 
 ## The file
 
@@ -119,25 +119,25 @@ a data sector without sync; silence; a track change inside a group; n of 1, 15, 
 
 Written 2026-12-12. Each is the smallest change that keeps the goals above.
 
-1. **Tail.** Every file ends with 37,632 zero bytes after its last table and nothing else, as profile 0 files already do.
+1. Tail. Every file ends with 37,632 zero bytes after its last table and nothing else, as profile 0 files already do.
    The reader works out where the file ends from n, ix and gx and never asks for a byte past it; a block read near the
    end then lies in the zeros.
-2. **Profile 0 sector bytes.** A reader gives a profile 0 sector of kind 3 as NeoMillieCD's reader did: bytes 0 to 11
+2. Profile 0 sector bytes. A reader gives a profile 0 sector of kind 3 as NeoMillieCD's reader did: bytes 0 to 11
    zero, not the sync pattern. Profile 1 gives the sync pattern. Converting a file back to an image rebuilds the sync
    pattern in both.
-3. **`is_data`.** The file has no bit for it. It is 1 for a sector of kind 3 and, in profile 0, for sectors 0 to d - 1; it
+3. `is_data`. The file has no bit for it. It is 1 for a sector of kind 3 and, in profile 0, for sectors 0 to d - 1; it
    is 0 for the rest, so a data sector stored whole or all zeros in profile 1 reads 0. A core takes its track types
    from the CUE.
-4. **Altered files.** A file has no checksum, so an index entry changed to point at other valid data cannot be told
+4. Altered files. A file has no checksum, so an index entry changed to point at other valid data cannot be told
    from the original. What is promised: the model refuses any file whose structure is wrong (header, tail, ranges,
    alignment, groups that mix kinds, table entries that do not fit their group), and a stream that does not decode to
    its size is an error. The self-test alters each of those once.
-5. **Host words.** `host_at` is the word's number from 0 in the piece asked for, in 4-byte words, 13 bits. Offsets and
+5. Host words. `host_at` is the word's number from 0 in the piece asked for, in 4-byte words, 13 bits. Offsets and
    lengths of the piece are multiples of 512, so a window piece always starts on a 16-bit memory word.
-6. **What the reader checks.** The magic, the profile, n, ix, d and gx; for a request lba against n, a group's type
+6. What the reader checks. The magic, the profile, n, ix, d and gx; for a request lba against n, a group's type
    above 3, stored bytes of 0 or over 37,631, a read that fails, a host word out of its place, a stream that takes more
    than 8 bytes past its stored size (24,624 in profile 0), and a decoder error. It does not check bytes 16 to 2,047 of
    the header, bits 27 to 16 of a table word, or the structure of the index; the model does.
-7. **Zero sectors.** In a group stored by sectors an all-zero sector is kind 0, whether its track is data or audio.
-8. **Memory words.** In a 16-bit memory word the byte at the even address is in bits 15 to 8.
+7. Zero sectors. In a group stored by sectors an all-zero sector is kind 0, whether its track is data or audio.
+8. Memory words. In a 16-bit memory word the byte at the even address is in bits 15 to 8.
 

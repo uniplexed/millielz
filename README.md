@@ -19,8 +19,7 @@ The two decoders are plain SystemVerilog with one clock and byte or word ports, 
 they should work on other boards and FPGAs, though the Pocket's Cyclone V is the only one we have tried. The two file
 readers (`millielz_apf.sv` and `millielz_cd_apf.sv`) expect a host that answers file reads the way the Pocket's APF does.
 
-MillieLZ comes from [NeoMillie](https://github.com/uniplexed/neomillie), the Neo Geo cores for the Pocket. They use `.mlz`
-for a file read from start to end, such as a cartridge game, and `.mlcd` for a CD, whose sectors are read in any order.
+MillieLZ comes from [NeoMillie](https://github.com/uniplexed/neomillie), the Neo Geo cores for the Pocket.
 
 ## What the format is
 
@@ -91,7 +90,7 @@ Copy `rtl/millielz_audio.sv`. Your core gives it one block in 16-bit words and t
 It stops by itself after 588 frames, so it takes no length. It works alone, without `millielz.sv`. A game with no CD
 music leaves it out.
 
-It decodes. Blocks are made on the PC by `encode()` in `model/millielz_audio.py`, a function with no command line; `model/mlcd.py` calls it for every audio sector of a disc. A silent sector and a sector that does not get smaller
+Blocks are made on the PC by `encode()` in `model/millielz_audio.py`, a function without a command line; `model/mlcd.py` calls it for every audio sector of a disc. A silent sector and a sector that does not get smaller
 are not blocks, so your index has to mark them and your core has to handle them without the decoder.
 
 ### Compress and decompress save states

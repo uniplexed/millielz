@@ -2,8 +2,8 @@
 
 This page shows how to put MillieLZ between a save state engine and the host that stores the state. The worked example
 is NeoMillie's CD core on the Analogue Pocket, described in prose: that core's code is GPL and is not copied here. The
-snippets below are written against MillieLZ's own ports (`millielz.sv`, see [integration.md](../integration.md)) and
-are an illustration of the data path and need only `millielz.sv`.
+snippets below use MillieLZ's own ports (`millielz.sv`, see [integration.md](../integration.md)) and illustrate the
+data path; they need only `millielz.sv`.
 
 ## The idea
 
@@ -257,6 +257,6 @@ the packer are extra.
 - A stream that ends early or fails its sum must be refused before any register or RAM is written. A cut stream leaves a
   partial state otherwise.
 - The tag or layout of the state changes with every edit to the core. Put it in the header and refuse a load that does
-  not match. Compression does not change this.
+  not match.
 - The compressor shares one stream per job: it cannot compress a save and decode a disc at once. NeoMillie lends the one
   instance to the save while the core is frozen and drops anything else it was decoding.
