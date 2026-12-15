@@ -2,22 +2,24 @@
 
 # MillieLZ
 
-MillieLZ is a lossless compression format for FPGA cores, designed for the Analogue Pocket. Its engine is a circuit
-inside the FPGA: one small LZMA module (about 700 ALMs, 4 KB dictionary) that compresses and decompresses, plus a
+MillieLZ compresses files for FPGA cores, and it was made for the Analogue Pocket. The decompressor is a circuit inside
+the FPGA, so a core can keep its games and disc images compressed on the card and unpack them while it reads them. The
+engine is one small LZMA module (about 700 ALMs and a 4 KB dictionary) that compresses and decompresses, plus a
 FLAC-like decoder for CD audio. It sits between the host and the emulator's loader as a byte stream with valid/ready
-ports, so the emulated machine sees only decoded data. It needs a buffer in external memory and a host that answers
-file reads. An `.mlz` file holds data read from start to end, such as a cartridge game, and an `.mlcd` file holds a
-whole CD image that a core reads sector by sector. On a Neo Geo collection, 245 cartridge games came out 58% smaller and
-16 CD images 48% smaller. Because the same module also compresses, a core can use it for save states. A Python model
-does the same work on a computer and is the reference for the hardware.
+ports, so the emulated machine only ever sees decoded data. It needs a buffer in external memory and a host that answers
+file reads.
 
-This page is for the developer of any FPGA core. It explains what the format is, how the parts fit together, which
-modules to copy into your core for each job, what your core has to give them, and which page under `docs/` has the
-detail.
+An `.mlz` file holds data that is read from start to end, such as a cartridge game. An `.mlcd` file holds a whole CD
+image that a core reads sector by sector. On a Neo Geo collection, 245 cartridge games came out 58% smaller and 16 CD
+images 48% smaller. The same module also compresses, so a core can use it for save states. A Python model does the same
+work on a computer and is the reference for the hardware.
 
-The two decoders are plain SystemVerilog with one clock and byte or word ports, so
-they should work on other boards and FPGAs, though the Pocket's Cyclone V is the only one we have tried. The two file
-readers (`millielz_apf.sv` and `millielz_cd_apf.sv`) expect a host that answers file reads the way the Pocket's APF does.
+This page is for the developer of an FPGA core. It explains what the format is, how the parts fit together, which modules
+to copy into your core for each job, what your core has to give them, and which page under `docs/` has the detail.
+
+The two decoders are plain SystemVerilog with one clock and byte or word ports, so they should work on other boards and
+FPGAs, though the Pocket's Cyclone V is the only one we have tried. The two file readers (`millielz_apf.sv` and
+`millielz_cd_apf.sv`) expect a host that answers file reads the way the Pocket's APF does.
 
 MillieLZ comes from [NeoMillie](https://github.com/uniplexed/neomillie), the Neo Geo cores for the Pocket.
 
